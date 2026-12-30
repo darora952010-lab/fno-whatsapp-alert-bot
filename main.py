@@ -15,7 +15,7 @@ def main():
 
         print("Dhan connection created successfully.")
 
-        instruments = dhanhq.fetch_security_list("compact")
+        instruments = dhan.fetch_security_list("compact")
 
         print("Instrument list response received.")
         print(type(instruments))
