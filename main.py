@@ -1,35 +1,29 @@
 import os
-import requests
+from dhanhq import DhanContext, dhanhq
 
-def send_whatsapp_alert(message):
-    token = os.getenv("WHATSAPP_TOKEN")
-    phone_id = os.getenv("PHONE_NUMBER_ID")
-    recipient = os.getenv("RECIPIENT_NUMBER")
-    api_version = os.getenv("WHATSAPP_API_VERSION")
+def main():
+    client_id = os.getenv("DHAN_CLIENT_ID")
+    access_token = os.getenv("DHAN_ACCESS_TOKEN")
 
-    url = f"https://graph.facebook.com/{api_version}/{phone_id}/messages"
+    if not client_id or not access_token:
+        print("ERROR: Dhan credentials are missing.")
+        return
 
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json"
-    }
+    try:
+        context = DhanContext(client_id, access_token)
+        dhan = dhanhq(context)
 
-    payload = {
-        "messaging_product": "whatsapp",
-        "to": recipient,
-        "type": "text",
-        "text": {"body": message}
-    }
+        print("Dhan connection created successfully.")
 
-    response = requests.post(
-        url, headers=headers, json=payload, timeout=20
-    )
+        instruments = dhan.fetch_security_list("compact")
 
-    print(response.status_code, response.text)
-    response.raise_for_status()
+        print("Instrument list response received.")
+        print(type(instruments))
+        print(instruments)
+
+    except Exception as error:
+        print("ERROR:", error)
 
 
 if __name__ == "__main__":
-    send_whatsapp_alert(
-        "🚀 FNO BREAKOUT BOT CONNECTED SUCCESSFULLY!"
-    )
+    main()
